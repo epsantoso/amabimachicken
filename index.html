@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>🍗 Amabima Chicken - Sistem POS API</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e74c3c;
+            --secondary: #2c3e50;
+            --accent: #3498db;
+            --light: #ecf0f1;
+            --dark: #1a252f;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #2980b9;
+            --danger: #c0392b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--danger) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(231, 76, 60, 0.2);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        
+        .header::before {
+            content: "🍗";
+            position: absolute;
+            font-size: 8rem;
+            opacity: 0.1;
+            top: -20px;
+            right: -20px;
+            transform: rotate(15deg);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+        
+        .header-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+        
+        .api-status {
+            display: inline-block;
+            background: var(--success);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(39, 174, 96, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0); }
+        }
+        
+        /* Content Sections */
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid var(--primary);
+        }
+        
+        .section-title {
+            color: var(--secondary);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light);
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        hr {
+            border: none;
+            height: 2px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            margin: 2rem 0;
+            border-radius: 1px;
+        }
+        
+        /* Credentials Grid */
+        .credentials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .credential-card {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: transform 0.3s ease;
+            border-top: 4px solid var(--accent);
+        }
+        
+        .credential-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .role {
+            font-weight: 700;
+            color: var(--secondary);
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .role.admin { border-color: var(--danger); }
+        .role.cashier { border-color: var(--success); }
+        .role.manager { border-color: var(--warning); }
+        
+        .role i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .cred-details {
+            margin-top: 1rem;
+        }
+        
+        .cred-item {
+            display: flex;
+            margin-bottom: 0.5rem;
+            padding: 0.3rem 0;
+            align-items: center;
+        }
+        
+        .cred-label {
+            font-weight: 600;
+            min-width: 100px;
+            color: var(--secondary);
+        }
+        
+        /* Endpoints */
+        .endpoint-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .endpoint-item {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 1.2rem;
+            border-left: 4px solid var(--info);
+        }
+        
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .method {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            font-family: 'Courier New', monospace;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .method.get { background: var(--success); color: white; }
+        .method.post { background: var(--info); color: white; }
+        .method.put { background: var(--warning); color: white; }
+        .method.delete { background: var(--danger); color: white; }
+        
+        .endpoint-path {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--secondary);
+            background: #f8f9fa;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .endpoint-desc {
+            color: #555;
+            margin-top: 0.5rem;
+            padding-left: 15px;
+            border-left: 3px solid #ddd;
+        }
+        
+        /* Footer Links */
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: var(--secondary);
+            border-radius: 10px;
+        }
+        
+        .footer-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .footer-link:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .footer-link i {
+            margin-right: 8px;
+        }
+        
+        /* Testing Console */
+        .console-section {
+            background: var(--dark);
+            color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .console-title {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .console-title i {
+            margin-right: 10px;
+            color: var(--accent);
+        }
+        
+        .console-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .console-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .console-btn:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        .console-btn i {
+            margin-right: 10px;
+        }
+        
+        .btn-success { background: var(--success); }
+        .btn-info { background: var(--info); }
+        .btn-warning { background: var(--warning); color: var(--dark); }
+        .btn-danger { background: var(--danger); }
+        
+        /* Results Panel */
+        .results-panel {
+            background: #0c1524;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            font-family: 'Courier New', monospace;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        #results {
+            color: #00ff9d;
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            min-height: 100px;
+        }
+        
+        /* Copy Button */
+        .copy-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            transition: background 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: var(--primary);
+        }
+        
+        /* Quick Test Box */
+        .quick-test {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 2px dashed var(--accent);
+        }
+        
+        .quick-test h3 {
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .quick-test h3 i {
+            margin-right: 10px;
+            color: var(--accent);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 1.5rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .credentials-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .footer-link {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
+            
+            .console-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .endpoint-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        .loading {
+            color: var(--warning);
+            font-style: italic;
+        }
+        
+        .success {
+            color: var(--success);
+        }
+        
+        .error {
+            color: var(--danger);
+        }
+        
+        .info {
+            color: var(--info);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🍗 Amabima Chicken - Sistem POS</h1>
+            <div class="header-subtitle">
+                API Backend Lengkap untuk Sistem Point of Sale
+            </div>
+            <div class="api-status">
+                <i class="fas fa-circle"></i> STATUS API: BERJALAN
+            </div>
+        </header>
+        
+        <!-- About Section -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-info-circle"></i> Tentang API Ini</h2>
+            <p>
+                Ini adalah RESTful API siap produksi untuk sistem Point of Sale restoran Amabima Chicken. 
+                Dibangun dengan ASP.NET (.NET Framework 4.0) dengan dukungan lengkap untuk autentikasi, otorisasi, dan transaksi.
+                API ini menangani segala hal mulai dari autentikasi pengguna hingga pemrosesan pesanan, manajemen inventaris, dan pelaporan penjualan.
+            </p>
+        </section>
+        
+        <hr>
+        
+        <!-- Quick Test -->
+        <div class="quick-test">
+            <h3><i class="fas fa-bolt"></i> Tes Cepat API</h3>
+            <p>Klik tombol di bawah untuk langsung mengecek koneksi API:</p>
+            <button class="console-btn btn-success" onclick="testConnection()" style="margin-top: 10px;">
+                <i class="fas fa-plug"></i> Tes Koneksi API
+            </button>
+        </div>
+        
+        <!-- Test Credentials -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-key"></i> Kredensial Testing</h2>
+            <p style="margin-bottom: 1rem; color: var(--info); font-weight: 600;">
+                <i class="fas fa-info-circle"></i> Semua pengguna menggunakan password yang sama: <strong>admin</strong>
+            </p>
+            <div class="credentials-grid">
+                <div class="credential-card">
+                    <div class="role admin"><i class="fas fa-crown"></i> Administrator</div>
+                    <div class="cred-details">
+                        <div class="cred-item">
+                            <span class="cred-label">Username:</span>
+                            <span class="cred-value">admin</span>
+                            <button class="copy-btn" onclick="copyText('admin')">Salin</button>
+                        </div>
+                        <div class="cred-item">
+                            <span class="cred-label">Password:</span>
+                            <span class="cred-value">admin</span>
+                            <button class="copy-btn" onclick="copyText('admin')">Salin</button>
+                        </div>
+                        <div class="cred-item">
+                            <span class="cred-label">Akses:</span>
+                            <span class="cred-value">Akses penuh sistem</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="credential-card">
+                    <div class="role cashier"><i class="fas fa-cash-register"></i> Kasir</div>
+                    <div class="cred-details">
+                        <div class="cred-item">
+                            <span class="cred-label">Username:</span>
+                            <span class="cred-value">kasir1</span>
+                            <button class="copy-btn" onclick="copyText('kasir1')">Salin</button>
+                        </div>
+                        <div class="cred-item">
+                            <span class="cred-label">Password:</span>
+                            <span class="cred-value">admin</span>
+                            <button class="copy-btn" onclick="copyText('admin')">Salin</button>
+                        </div>
+                        <div class="cred-item">
+                            <span class="cred-label">Akses:</span>
+                            <span class="cred-value">Hanya pemrosesan pesanan</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="credential-card">
+                    <div class="role manager"><i class="fas fa-user-tie"></i> Manajer</div>
+                    <div class="cred-details">
+                        <div class="cred-item">
+                            <span class="cred-label">Username:</span>
+                            <span class="cred-value">manager1</span>
+                            <button class="copy-btn" onclick="copyText('manager1')">Salin</button>
+                        </div>
+                        <div class="cred-item">
+                            <span class="cred-label">Password:</span>
+                            <span class="cred-value">admin</span>
+                            <button class="copy-btn" onclick="copyText('admin')">Salin</button>
+                        </div>
+                        <div class="cred-item">
+                            <span class="cred-label">Akses:</span>
+                            <span class="cred-value">Laporan & manajemen</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Available Endpoints -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-code"></i> Endpoint yang Tersedia</h2>
+            <div class="endpoint-list">
+                <div class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="endpoint-path">api.aspx?action=auth</span>
+                    </div>
+                    <div class="endpoint-desc">
+                        Autentikasi pengguna dan menerima token akses. Diperlukan untuk semua endpoint lainnya.
+                    </div>
+                </div>
+                
+                <div class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="endpoint-path">api.aspx?action=products</span>
+                    </div>
+                    <div class="endpoint-desc">
+                        Mengambil semua produk yang tersedia. Dapat diakses oleh semua pengguna yang terautentikasi.
+                    </div>
+                </div>
+                
+                <div class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="endpoint-path">api.aspx?action=products</span>
+                    </div>
+                    <div class="endpoint-desc">
+                        Membuat produk baru (hanya Admin dan Manager).
+                    </div>
+                </div>
+                
+                <div class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="endpoint-path">api.aspx?action=orders&id=today</span>
+                    </div>
+                    <div class="endpoint-desc">
+                        Melihat pesanan hari ini. Dapat diakses oleh semua peran.
+                    </div>
+                </div>
+                
+                <div class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="endpoint-path">api.aspx?action=orders</span>
+                    </div>
+                    <div class="endpoint-desc">
+                        Membuat pesanan baru (Kasir, Manager, dan Admin).
+                    </div>
+                </div>
+                
+                <div class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="endpoint-path">api.aspx?action=dashboard</span>
+                    </div>
+                    <div class="endpoint-desc">
+                        Mendapatkan statistik dashboard (setelah login).
+                    </div>
+                </div>
+                
+                <div class="endpoint-item">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="endpoint-path">api.aspx?action=reports&id=daily</span>
+                    </div>
+                    <div class="endpoint-desc">
+                        Mendapatkan laporan penjualan harian (Admin dan Manager saja).
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer Links -->
+        <div class="footer-links">
+            <a href="javascript:void(0)" class="footer-link" onclick="runTest('login')">
+                <i class="fas fa-sign-in-alt"></i> Tes Login
+            </a>
+            <a href="javascript:void(0)" class="footer-link" onclick="runTest('products')">
+                <i class="fas fa-boxes"></i> Tes Produk
+            </a>
+            <a href="javascript:void(0)" class="footer-link" onclick="runTest('orders')">
+                <i class="fas fa-receipt"></i> Tes Pesanan
+            </a>
+            <a href="javascript:void(0)" class="footer-link" onclick="runTest('all')">
+                <i class="fas fa-vial"></i> Tes Lengkap
+            </a>
+        </div>
+        
+        <!-- API Testing Console -->
+        <section class="console-section">
+            <h2 class="console-title"><i class="fas fa-terminal"></i> Konsol Testing API</h2>
+            
+            <div class="console-buttons">
+                <button class="console-btn btn-success" onclick="runTest('login')">
+                    <i class="fas fa-sign-in-alt"></i> Tes Login
+                </button>
+                <button class="console-btn btn-info" onclick="runTest('products')">
+                    <i class="fas fa-boxes"></i> Tes Produk
+                </button>
+                <button class="console-btn btn-warning" onclick="runTest('orders')">
+                    <i class="fas fa-shopping-cart"></i> Tes Pesanan
+                </button>
+                <button class="console-btn" onclick="runTest('all')">
+                    <i class="fas fa-play-circle"></i> Tes Alur Lengkap
+                </button>
+                <button class="console-btn btn-danger" onclick="clearResults()">
+                    <i class="fas fa-trash"></i> Hapus Hasil
+                </button>
+                <button class="console-btn" onclick="testDirectURL()">
+                    <i class="fas fa-link"></i> Tes URL Langsung
+                </button>
+            </div>
+            
+            <div class="results-panel">
+                <div class="results-header">
+                    <div><i class="fas fa-code"></i> Respons API</div>
+                    <button class="copy-btn" onclick="copyResults()">Salin Hasil</button>
+                </div>
+                <div id="results">
+Siap untuk menguji API Amabima Chicken. Klik tombol tes di atas untuk memulai.
+                </div>
+            </div>
+        </section>
+    </div>
+
+   <script>
+    // ==================== KONFIGURASI ====================
+    const BASE_URL = 'http://localhost/AmabimaChicken/api.aspx';
+    let currentToken = localStorage.getItem('authToken') || null;
+    let currentUser = localStorage.getItem('authUser') ? 
+        JSON.parse(localStorage.getItem('authUser')) : null;
+    
+    // ==================== FUNGSI BANTU ====================
+    function showResults(message) {
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.textContent = message;
+        resultsDiv.scrollTop = resultsDiv.scrollHeight;
+    }
+    
+    function appendResults(message, type = 'info') {
+        const resultsDiv = document.getElementById('results');
+        const prefix = type === 'error' ? '❌ ' : type === 'success' ? '✅ ' : '📝 ';
+        resultsDiv.textContent += '\n\n' + prefix + message;
+        resultsDiv.scrollTop = resultsDiv.scrollHeight;
+    }
+    
+    function clearResults() {
+        showResults('Hasil dihapus. Siap untuk tes baru.');
+    }
+    
+    // ==================== FUNGSI PEMANGGILAN API YANG BENAR ====================
+    async function callApi(action, method = 'GET', data = null, id = null) {
+        // KHUSUS UNTUK LOGIN: auth POST harus dengan id=login
+        if (action === 'auth' && method === 'POST' && !id) {
+            id = 'login';
+        }
+        
+        let url = `${BASE_URL}?action=${action}`;
+        if (id) {
+            url += `&id=${id}`;
+        }
+        
+        appendResults(`📡 Permintaan: ${method} ${url}`, 'info');
+        
+        const options = {
+            method: method,
+            headers: { 
+                'Content-Type': 'application/json'
+            }
+        };
+        
+        if (currentToken) {
+            options.headers['Authorization'] = `Bearer ${currentToken}`;
+            appendResults(`🔑 Menggunakan token: ${currentToken.substring(0, 30)}...`, 'info');
+        }
+        
+        if (data && (method === 'POST' || method === 'PUT')) {
+            options.body = JSON.stringify(data);
+            appendResults(`📦 Data: ${JSON.stringify(data)}`, 'info');
+        }
+        
+        try {
+            const response = await fetch(url, options);
+            const text = await response.text();
+            
+            appendResults(`📥 Status: ${response.status} ${response.statusText}`, 'info');
+            
+            try {
+                const jsonResult = JSON.parse(text);
+                
+                // Tampilkan pesan error dengan jelas
+                if (jsonResult.success === false) {
+                    appendResults(`❌ Error: ${jsonResult.message || 'Tidak ada pesan'}`, 'error');
+                } else if (jsonResult.success === true) {
+                    appendResults(`✅ Success: ${jsonResult.message || 'Operasi berhasil'}`, 'success');
+                }
+                
+                return jsonResult;
+            } catch {
+                appendResults(`⚠️ Respons bukan JSON: ${text.substring(0, 200)}...`, 'error');
+                return { success: false, raw: text };
+            }
+        } catch (error) {
+            appendResults(`❌ Error Fetch: ${error.message}`, 'error');
+            return { success: false, error: error.message };
+        }
+    }
+    
+    // ==================== FUNGSI TESTING ====================
+    async function testConnection() {
+        showResults('🔗 Menguji koneksi API...');
+        const result = await callApi('test', 'GET');
+        
+        if (result.success) {
+            appendResults(`✅ API BERJALAN! Database: ${result.database}`, 'success');
+        } else {
+            appendResults(`❌ API tidak merespon`, 'error');
+        }
+    }
+    
+    async function testLogin() {
+        showResults('🔐 Menguji login...');
+        
+        // COBA SEMUA USER DENGAN PASSWORD SAMA
+        const users = [
+            { username: 'admin', role: 'Admin' },
+            { username: 'kasir1', role: 'Cashier' },
+            { username: 'manager', role: 'Manager' }
+        ];
+        
+        for (const user of users) {
+            appendResults(`\nMencoba login sebagai: ${user.username} (${user.role})`, 'info');
+            
+            const result = await callApi('auth', 'POST', {
+                username: user.username,
+                password: 'admin'
+            }, 'login'); // ← INI YANG PENTING: id=login
+            
+            if (result.success && result.token) {
+                currentToken = result.token;
+                currentUser = result.user;
+                localStorage.setItem('authToken', currentToken);
+                localStorage.setItem('authUser', JSON.stringify(currentUser));
+                
+                appendResults(`🎉 LOGIN BERHASIL sebagai ${user.role}!`, 'success');
+                appendResults(`Token: ${result.token.substring(0, 30)}...`, 'success');
+                return;
+            }
+        }
+        
+        appendResults(`\n❌ Semua percobaan login gagal.`, 'error');
+        appendResults(`Periksa:`, 'error');
+        appendResults('1. User ada di database?', 'error');
+        appendResults('2. Password benar? (admin)', 'error');
+        appendResults('3. Method AuthenticateUser di AuthDAL bekerja?', 'error');
+    }
+    
+    async function testProducts() {
+        showResults('📦 Menguji produk...');
+        
+        // Coba tanpa token dulu
+        const result = await callApi('products', 'GET');
+        
+        if (result.success) {
+            const count = result.count || (result.data ? result.data.length : 0);
+            appendResults(`✅ ${count} produk ditemukan`, 'success');
+            
+            if (result.data && result.data.length > 0) {
+                appendResults(`Contoh produk pertama: ${JSON.stringify(result.data[0], null, 2)}`);
+            }
+        } else {
+            appendResults(`❌ Gagal mengambil produk: ${result.message}`, 'error');
+        }
+    }
+    
+    async function testOrders() {
+        if (!currentToken) {
+            appendResults('⚠️ Login dulu untuk tes pesanan', 'error');
+            return;
+        }
+        
+        showResults('📋 Menguji pesanan...');
+        
+        // 1. Test pesanan hari ini
+        const todayResult = await callApi('orders', 'GET', null, 'today');
+        
+        if (todayResult.success) {
+            const count = todayResult.count || (todayResult.data ? todayResult.data.length : 0);
+            appendResults(`✅ ${count} pesanan hari ini`, 'success');
+        } else {
+            appendResults(`❌ Gagal: ${todayResult.message}`, 'error');
+        }
+    }
+    
+    async function runTest(testType) {
+        switch(testType) {
+            case 'login':
+                await testLogin();
+                break;
+            case 'products':
+                await testProducts();
+                break;
+            case 'orders':
+                await testOrders();
+                break;
+            case 'all':
+                await testLogin();
+                if (currentToken) {
+                    await testProducts();
+                    await testOrders();
+                }
+                break;
+        }
+    }
+    
+    async function testDirectURL() {
+        showResults('🔗 Tes URL langsung...');
+        
+        // Test endpoints yang pasti berhasil
+        const tests = [
+            { url: `${BASE_URL}?action=test`, desc: 'Test koneksi' },
+            { url: `${BASE_URL}?action=products`, desc: 'Produk' }
+        ];
+        
+        for (const test of tests) {
+            appendResults(`\nMenguji: ${test.desc}`, 'info');
+            try {
+                const response = await fetch(test.url);
+                const text = await response.text();
+                appendResults(`Status: ${response.status}`, 'info');
+                if (response.ok) {
+                    appendResults(`✅ Berhasil`, 'success');
+                }
+            } catch (error) {
+                appendResults(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+    }
+    
+    // ==================== INISIALISASI ====================
+    window.onload = function() {
+        showResults('🍗 Amabima Chicken API Testing\n' + '='.repeat(40));
+        
+        // Cek token yang tersimpan
+        if (currentToken) {
+            appendResults(`Token tersimpan: ${currentToken.substring(0, 30)}...`, 'success');
+            if (currentUser) {
+                appendResults(`User: ${currentUser.username} (${currentUser.roleName})`, 'success');
+            }
+        }
+        
+        appendResults('\nKlik tombol untuk mulai testing:', 'info');
+        
+        // Auto-test connection
+        setTimeout(testConnection, 500);
+    };
+</script><script>
+    // ==================== KONFIGURASI ====================
+    const BASE_URL = 'http://localhost/AmabimaChicken/api.aspx';
+    let currentToken = localStorage.getItem('authToken') || null;
+    let currentUser = localStorage.getItem('authUser') ? 
+        JSON.parse(localStorage.getItem('authUser')) : null;
+    
+    // ==================== FUNGSI BANTU ====================
+    function showResults(message) {
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.textContent = message;
+        resultsDiv.scrollTop = resultsDiv.scrollHeight;
+    }
+    
+    function appendResults(message, type = 'info') {
+        const resultsDiv = document.getElementById('results');
+        const prefix = type === 'error' ? '❌ ' : type === 'success' ? '✅ ' : '📝 ';
+        resultsDiv.textContent += '\n\n' + prefix + message;
+        resultsDiv.scrollTop = resultsDiv.scrollHeight;
+    }
+    
+    function clearResults() {
+        showResults('Hasil dihapus. Siap untuk tes baru.');
+    }
+    
+    // ==================== FUNGSI PEMANGGILAN API YANG BENAR ====================
+    async function callApi(action, method = 'GET', data = null, id = null) {
+        // KHUSUS UNTUK LOGIN: auth POST harus dengan id=login
+        if (action === 'auth' && method === 'POST' && !id) {
+            id = 'login';
+        }
+        
+        let url = `${BASE_URL}?action=${action}`;
+        if (id) {
+            url += `&id=${id}`;
+        }
+        
+        appendResults(`📡 Permintaan: ${method} ${url}`, 'info');
+        
+        const options = {
+            method: method,
+            headers: { 
+                'Content-Type': 'application/json'
+            }
+        };
+        
+        if (currentToken) {
+            options.headers['Authorization'] = `Bearer ${currentToken}`;
+            appendResults(`🔑 Menggunakan token: ${currentToken.substring(0, 30)}...`, 'info');
+        }
+        
+        if (data && (method === 'POST' || method === 'PUT')) {
+            options.body = JSON.stringify(data);
+            appendResults(`📦 Data: ${JSON.stringify(data)}`, 'info');
+        }
+        
+        try {
+            const response = await fetch(url, options);
+            const text = await response.text();
+            
+            appendResults(`📥 Status: ${response.status} ${response.statusText}`, 'info');
+            
+            try {
+                const jsonResult = JSON.parse(text);
+                
+                // Tampilkan pesan error dengan jelas
+                if (jsonResult.success === false) {
+                    appendResults(`❌ Error: ${jsonResult.message || 'Tidak ada pesan'}`, 'error');
+                } else if (jsonResult.success === true) {
+                    appendResults(`✅ Success: ${jsonResult.message || 'Operasi berhasil'}`, 'success');
+                }
+                
+                return jsonResult;
+            } catch {
+                appendResults(`⚠️ Respons bukan JSON: ${text.substring(0, 200)}...`, 'error');
+                return { success: false, raw: text };
+            }
+        } catch (error) {
+            appendResults(`❌ Error Fetch: ${error.message}`, 'error');
+            return { success: false, error: error.message };
+        }
+    }
+    
+    // ==================== FUNGSI TESTING ====================
+    async function testConnection() {
+        showResults('🔗 Menguji koneksi API...');
+        const result = await callApi('test', 'GET');
+        
+        if (result.success) {
+            appendResults(`✅ API BERJALAN! Database: ${result.database}`, 'success');
+        } else {
+            appendResults(`❌ API tidak merespon`, 'error');
+        }
+    }
+    
+    async function testLogin() {
+        showResults('🔐 Menguji login...');
+        
+        // COBA SEMUA USER DENGAN PASSWORD SAMA
+        const users = [
+            { username: 'admin', role: 'Admin' },
+            { username: 'kasir1', role: 'Kasir' },
+            { username: 'manager1', role: 'Manager' }
+        ];
+        
+        for (const user of users) {
+            appendResults(`\nMencoba login sebagai: ${user.username} (${user.role})`, 'info');
+            
+            const result = await callApi('auth', 'POST', {
+                username: user.username,
+                password: 'admin'
+            }, 'login'); // ← INI YANG PENTING: id=login
+            
+            if (result.success && result.token) {
+                currentToken = result.token;
+                currentUser = result.user;
+                localStorage.setItem('authToken', currentToken);
+                localStorage.setItem('authUser', JSON.stringify(currentUser));
+                
+                appendResults(`🎉 LOGIN BERHASIL sebagai ${user.role}!`, 'success');
+                appendResults(`Token: ${result.token.substring(0, 30)}...`, 'success');
+                return;
+            }
+        }
+        
+        appendResults(`\n❌ Semua percobaan login gagal.`, 'error');
+        appendResults(`Periksa:`, 'error');
+        appendResults('1. User ada di database?', 'error');
+        appendResults('2. Password benar? (admin)', 'error');
+        appendResults('3. Method AuthenticateUser di AuthDAL bekerja?', 'error');
+    }
+    
+    async function testProducts() {
+        showResults('📦 Menguji produk...');
+        
+        // Coba tanpa token dulu
+        const result = await callApi('products', 'GET');
+        
+        if (result.success) {
+            const count = result.count || (result.data ? result.data.length : 0);
+            appendResults(`✅ ${count} produk ditemukan`, 'success');
+            
+            if (result.data && result.data.length > 0) {
+                appendResults(`Contoh produk pertama: ${JSON.stringify(result.data[0], null, 2)}`);
+            }
+        } else {
+            appendResults(`❌ Gagal mengambil produk: ${result.message}`, 'error');
+        }
+    }
+    
+    async function testOrders() {
+        if (!currentToken) {
+            appendResults('⚠️ Login dulu untuk tes pesanan', 'error');
+            return;
+        }
+        
+        showResults('📋 Menguji pesanan...');
+        
+        // 1. Test pesanan hari ini
+        const todayResult = await callApi('orders', 'GET', null, 'today');
+        
+        if (todayResult.success) {
+            const count = todayResult.count || (todayResult.data ? todayResult.data.length : 0);
+            appendResults(`✅ ${count} pesanan hari ini`, 'success');
+        } else {
+            appendResults(`❌ Gagal: ${todayResult.message}`, 'error');
+        }
+    }
+    
+    async function runTest(testType) {
+        switch(testType) {
+            case 'login':
+                await testLogin();
+                break;
+            case 'products':
+                await testProducts();
+                break;
+            case 'orders':
+                await testOrders();
+                break;
+            case 'all':
+                await testLogin();
+                if (currentToken) {
+                    await testProducts();
+                    await testOrders();
+                }
+                break;
+        }
+    }
+    
+    async function testDirectURL() {
+        showResults('🔗 Tes URL langsung...');
+        
+        // Test endpoints yang pasti berhasil
+        const tests = [
+            { url: `${BASE_URL}?action=test`, desc: 'Test koneksi' },
+            { url: `${BASE_URL}?action=products`, desc: 'Produk' }
+        ];
+        
+        for (const test of tests) {
+            appendResults(`\nMenguji: ${test.desc}`, 'info');
+            try {
+                const response = await fetch(test.url);
+                const text = await response.text();
+                appendResults(`Status: ${response.status}`, 'info');
+                if (response.ok) {
+                    appendResults(`✅ Berhasil`, 'success');
+                }
+            } catch (error) {
+                appendResults(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+    }
+    
+    // ==================== INISIALISASI ====================
+    window.onload = function() {
+        showResults('🍗 Amabima Chicken API Testing\n' + '='.repeat(40));
+        
+        // Cek token yang tersimpan
+        if (currentToken) {
+            appendResults(`Token tersimpan: ${currentToken.substring(0, 30)}...`, 'success');
+            if (currentUser) {
+                appendResults(`User: ${currentUser.username} (${currentUser.roleName})`, 'success');
+            }
+        }
+        
+        appendResults('\nKlik tombol untuk mulai testing:', 'info');
+        
+        // Auto-test connection
+        setTimeout(testConnection, 500);
+    };
+</script>
+</body>
+</html>
