@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>🍗 Amabima Chicken API</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+        }
+        .api-card {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .method {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            color: white;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .get { background: #28a745; }
+        .post { background: #007bff; }
+        .test-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-btn:hover {
+            background: #c0392b;
+        }
+        #result {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            min-height: 100px;
+            overflow: auto;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .status {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .status-success { background: #2ecc71; color: white; }
+        .status-error { background: #e74c3c; color: white; }
+        .status-info { background: #3498db; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍗 Amabima Chicken Restaurant API</h1>
+        <p>Complete Point of Sale System Backend</p>
+        
+        <div class="api-card">
+            <span class="method post">POST</span>
+            <strong>/api/auth</strong>
+            <span class="status status-info">No auth required</span>
+            <p>User login with username and password</p>
+            <div>
+                <input type="text" id="username" placeholder="Username" value="admin" style="padding: 5px; margin: 5px;">
+                <input type="password" id="password" placeholder="Password" value="admin123" style="padding: 5px; margin: 5px;">
+                <button class="test-btn" onclick="testLogin()">Test Login</button>
+            </div>
+        </div>
+        
+        <div class="api-card">
+            <span class="method get">GET</span>
+            <strong>/api/products</strong>
+            <span class="status status-info">No auth required</span>
+            <p>Get all available products</p>
+            <button class="test-btn" onclick="testProducts()">Test Products</button>
+        </div>
+        
+        <div class="api-card">
+            <span class="method post">POST</span>
+            <strong>/api/orders</strong>
+            <span class="status status-error">Requires auth</span>
+            <p>Create new order</p>
+            <button class="test-btn" onclick="testCreateOrder()">Test Create Order</button>
+        </div>
+        
+        <div class="api-card">
+            <span class="method get">GET</span>
+            <strong>/api/orders/today</strong>
+            <span class="status status-error">Requires auth</span>
+            <p>Get today's orders</p>
+            <button class="test-btn" onclick="testTodayOrders()">Test Today Orders</button>
+        </div>
+        
+        <div class="api-card">
+            <span class="method get">GET</span>
+            <strong>/api/test</strong>
+            <span class="status status-info">No auth required</span>
+            <p>Test API connection</p>
+            <button class="test-btn" onclick="testConnection()">Test Connection</button>
+        </div>
+        
+        <div class="api-card">
+            <h3>Debug Tools</h3>
+            <p>
+                <button class="test-btn" onclick="showCurrentToken()">Show Token</button>
+                <button class="test-btn" onclick="clearToken()">Clear Token</button>
+                <button class="test-btn" onclick="testWithoutAuth()">Test without Auth</button>
+            </p>
+            <div id="tokenInfo" style="font-size: 12px; color: #666; margin-top: 5px;">
+                No token stored
+            </div>
+        </div>
+        
+        <h3>Test Results:</h3>
+        <div id="result">Click a test button to begin...</div>
+    </div>
+    
+    <script>
+        // Base URL - SESUAIKAN dengan konfigurasi Anda
+        const BASE_URL = 'http://localhost/AmabimaChicken/api.aspx';
+        
+        let currentToken = localStorage.getItem('authToken');
+        let currentUser = localStorage.getItem('authUser') ? 
+            JSON.parse(localStorage.getItem('authUser')) : null;
+        
+        // Update token info display
+        function updateTokenInfo() {
+            const tokenInfo = document.getElementById('tokenInfo');
+            if (currentToken) {
+                const shortToken = currentToken.substring(0, 30) + '...';
+                tokenInfo.innerHTML = `
+                    <strong>Token:</strong> ${shortToken}<br>
+                    <strong>User:</strong> ${currentUser ? currentUser.username : 'Unknown'}
+                `;
+            } else {
+                tokenInfo.innerHTML = 'No token stored';
+            }
+        }
+        
+        // Initialize
+        updateTokenInfo();
+        
+        // Helper function for API calls
+        async function callApi(endpoint, method = 'GET', data = null, requiresAuth = false) {
+            const url = `${BASE_URL}${endpoint}`;
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            
+            // Add auth header if required and token exists
+            if (requiresAuth && currentToken) {
+                options.headers['Authorization'] = `Bearer ${currentToken}`;
+            }
+            
+            // Add request body for POST/PUT
+            if (data && (method === 'POST' || method === 'PUT')) {
+                options.body = JSON.stringify(data);
+            }
+            
+            showResult(`Calling: ${method} ${url}\n${requiresAuth ? 'With Auth: Yes' : 'With Auth: No'}`);
+            
+            try {
+                const response = await fetch(url, options);
+                const responseText = await response.text();
+                
+                // Try to parse as JSON
+                try {
+                    const result = JSON.parse(responseText);
+                    showResult(`Response (${response.status}):\n${JSON.stringify(result, null, 2)}`);
+                    
+                    // Store token if login successful
+                    if (endpoint === '/auth' && method === 'POST' && result.success && result.token) {
+                        currentToken = result.token;
+                        currentUser = result.user;
+                        localStorage.setItem('authToken', currentToken);
+                        localStorage.setItem('authUser', JSON.stringify(currentUser));
+                        updateTokenInfo();
+                    }
+                    
+                    return result;
+                } catch (e) {
+                    // If not JSON, show raw response
+                    showResult(`Response (${response.status}) - Not JSON:\n${responseText.substring(0, 500)}`);
+                    return { success: false, raw: responseText };
+                }
+            } catch (error) {
+                showResult(`Error: ${error.message}`);
+                return { success: false, error: error.message };
+            }
+        }
+        
+        function testLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showResult("Please enter username and password");
+                return;
+            }
+            
+            callApi('/auth', 'POST', {
+                username: username,
+                password: password
+            });
+        }
+        
+        function testProducts() {
+            callApi('/products', 'GET');
+        }
+        
+        function testCreateOrder() {
+            if (!currentToken) {
+                showResult("Please login first to get authentication token!");
+                return;
+            }
+            
+            callApi('/orders', 'POST', {
+                customerName: "Test Customer",
+                paymentMethod: "Cash",
+                items: [
+                    { productId: 1, quantity: 2 },
+                    { productId: 3, quantity: 1 }
+                ]
+            }, true);
+        }
+        
+        function testTodayOrders() {
+            if (!currentToken) {
+                showResult("Please login first to get authentication token!");
+                return;
+            }
+            
+            callApi('/orders/today', 'GET', null, true);
+        }
+        
+        function testConnection() {
+            callApi('/test', 'GET');
+        }
+        
+        function testWithoutAuth() {
+            // Test if endpoints work without auth (they shouldn't)
+            callApi('/dashboard', 'GET');
+        }
+        
+        function showCurrentToken() {
+            if (currentToken) {
+                showResult(`Current Token:\n${currentToken}\n\nUser Info:\n${JSON.stringify(currentUser, null, 2)}`);
+            } else {
+                showResult("No token stored. Please login first.");
+            }
+        }
+        
+        function clearToken() {
+            currentToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('authUser');
+            updateTokenInfo();
+            showResult("Token cleared.");
+        }
+        
+        function showResult(message) {
+            document.getElementById('result').textContent = message;
+        }
+        
+        // Auto-test connection on page load
+        window.onload = function() {
+            testConnection();
+        };
+    </script>
+</body>
+</html>
